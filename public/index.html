@@ -700,9 +700,9 @@
         return el;
       }
 
-      for (let i = 0; i < 35; i += 1) {
-        const day = i < 2 || i > 29 ? null : i + 1;
-        const item = day ? byDate.get(day) : null;
+      for (let i = 0; i < 28; i += 1) {
+        const day = i + 3;
+        const item = byDate.get(day);
         const el = document.createElement("div");
         el.className = item ? `day ${item.status}day` : "day empty";
 
