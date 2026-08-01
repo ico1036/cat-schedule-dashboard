@@ -23,6 +23,8 @@
         --off-bg: #ffe9ee;
         --request: #8d66cc;
         --request-bg: #f0e9ff;
+        --support: #2d6fc2;
+        --support-bg: #e8f1ff;
         --holiday: #c07925;
         --shadow: 0 18px 50px rgba(88, 63, 36, 0.14);
       }
@@ -219,6 +221,11 @@
         color: #6c48ab;
       }
 
+      .pill.support {
+        background: var(--support-bg);
+        color: var(--support);
+      }
+
       .weekdays,
       .grid {
         display: grid;
@@ -327,6 +334,26 @@
         color: #785014;
       }
 
+      .support-note {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        max-width: 100%;
+        min-height: 28px;
+        margin-top: 7px;
+        padding: 6px 8px;
+        border-radius: 7px;
+        background: var(--support-bg);
+        color: var(--support);
+        font-size: 12px;
+        font-weight: 950;
+        white-space: nowrap;
+      }
+
+      .support-note span {
+        display: inline-block;
+      }
+
       .day.offday {
         background: linear-gradient(180deg, #fff8fa, #fffdf9);
       }
@@ -398,6 +425,11 @@
       .row strong {
         font-size: 13px;
         white-space: nowrap;
+      }
+
+      .row.support-row {
+        border-color: rgba(45, 111, 194, 0.22);
+        background: #f6faff;
       }
 
       .foot {
@@ -532,6 +564,18 @@
           display: none;
         }
 
+        .support-note {
+          align-items: flex-start;
+          flex-direction: column;
+          min-height: 18px;
+          margin-top: 4px;
+          padding: 2px 3px;
+          font-size: 7px;
+          gap: 0;
+          line-height: 1.08;
+          white-space: normal;
+        }
+
         .side {
           display: none;
         }
@@ -564,6 +608,7 @@
               <span class="pill work">● 근무</span>
               <span class="pill off">● 휴무</span>
               <span class="pill request">● 요청휴무</span>
+              <span class="pill support">● 지원</span>
             </div>
           </div>
           <div class="calendar-scroll">
@@ -591,6 +636,10 @@
             <div class="list" id="earlyList"></div>
           </div>
           <div class="section">
+            <div class="section-title"><span>지원</span><span id="supportSummary"></span></div>
+            <div class="list" id="supportList"></div>
+          </div>
+          <div class="section">
             <div class="section-title"><span>늦은 퇴근</span><span>21:00 이후</span></div>
             <div class="list" id="lateList"></div>
           </div>
@@ -603,8 +652,8 @@
       const shifts = [
         { d: 3, w: "월", status: "off", label: "휴무", note: "7월 off" },
         { d: 4, w: "화", status: "off", label: "휴무" },
-        { d: 5, w: "수", status: "work", in: "07:00", out: "16:30", note: "FaF5 10" },
-        { d: 6, w: "목", status: "work", in: "10:30", out: "20:00", note: "F5F1 18:30" },
+        { d: 5, w: "수", status: "work", in: "07:00", out: "16:30", support: "FaF5 10" },
+        { d: 6, w: "목", status: "work", in: "10:30", out: "20:00", support: "F5F1 18:30" },
         { d: 7, w: "금", status: "off", label: "휴무" },
         { d: 8, w: "토", status: "work", in: "10:30", out: "18:00" },
         { d: 9, w: "일", status: "work", in: "11:00", out: "21:00" },
@@ -612,20 +661,20 @@
         { d: 11, w: "화", status: "off", label: "포상휴무", note: "포상휴무" },
         { d: 12, w: "수", status: "off", label: "휴무" },
         { d: 13, w: "목", status: "work", in: "11:00", out: "22:00" },
-        { d: 14, w: "금", status: "work", in: "07:00", out: "16:45", note: "FaF5 10" },
+        { d: 14, w: "금", status: "work", in: "07:00", out: "16:45", support: "FaF5 10" },
         { d: 15, w: "토", status: "request", label: "요청휴무", note: "광복절" },
         { d: 16, w: "일", status: "off", label: "휴무" },
         { d: 17, w: "월", status: "request", label: "요청휴무", note: "연차2" },
         { d: 18, w: "화", status: "request", label: "요청휴무" },
-        { d: 19, w: "수", status: "work", in: "07:00", out: "16:30", note: "FaF5 10" },
-        { d: 20, w: "목", status: "work", in: "08:15", out: "18:00", note: "F1F5 16:30" },
+        { d: 19, w: "수", status: "work", in: "07:00", out: "16:30", support: "FaF5 10" },
+        { d: 20, w: "목", status: "work", in: "08:15", out: "18:00", support: "F1F5 16:30" },
         { d: 21, w: "금", status: "off", label: "대체휴무", note: "제헌절" },
         { d: 22, w: "토", status: "work", in: "14:15", out: "22:30" },
         { d: 23, w: "일", status: "off", label: "휴무" },
-        { d: 24, w: "월", status: "work", in: "07:00", out: "17:00", note: "FaF5 10" },
-        { d: 25, w: "화", status: "work", in: "08:15", out: "18:00", note: "F1F5 16:30" },
-        { d: 26, w: "수", status: "work", in: "07:00", out: "16:00", note: "FaF5 10" },
-        { d: 27, w: "목", status: "work", in: "08:15", out: "18:00", note: "F1F5 16:30" },
+        { d: 24, w: "월", status: "work", in: "07:00", out: "17:00", support: "FaF5 10" },
+        { d: 25, w: "화", status: "work", in: "08:15", out: "18:00", support: "F1F5 16:30" },
+        { d: 26, w: "수", status: "work", in: "07:00", out: "16:00", support: "FaF5 10" },
+        { d: 27, w: "목", status: "work", in: "08:15", out: "18:00", support: "F1F5 16:30" },
         { d: 28, w: "금", status: "off", label: "휴무" },
         { d: 29, w: "토", status: "request", label: "요청휴무", note: "메모 16:30" },
         { d: 30, w: "일", status: "work", in: "11:00", out: "21:00" },
@@ -670,6 +719,11 @@
                 : `<div class="time">${item.label}</div>
                    <div class="meta"><span>출근 없음</span><span>퇴근 없음</span></div>`
             }
+            ${
+              item.support
+                ? `<span class="support-note"><span>지원</span><span>${item.support}</span></span>`
+                : ""
+            }
             ${item.note ? `<span class="note">${item.note}</span>` : ""}
           `;
         }
@@ -678,6 +732,7 @@
 
       const workItems = shifts.filter((s) => s.status === "work");
       const offItems = shifts.filter((s) => s.status !== "work");
+      const supportItems = shifts.filter((s) => s.support);
       const earliest = workItems.reduce((min, s) => Math.min(min, minutes(s.in)), Infinity);
       const latest = workItems.reduce((max, s) => Math.max(max, minutes(s.out)), 0);
 
@@ -686,6 +741,7 @@
       document.querySelector("#earlyStart").textContent = fmt(earliest);
       document.querySelector("#latestEnd").textContent = fmt(latest);
       document.querySelector("#offSummary").textContent = `${offItems.length}일`;
+      document.querySelector("#supportSummary").textContent = `${supportItems.length}번`;
 
       const offList = document.querySelector("#offList");
       offItems.forEach((item) => offList.appendChild(row(item, item.note || "off")));
@@ -694,6 +750,13 @@
       workItems
         .filter((item) => minutes(item.in) <= minutes("08:15"))
         .forEach((item) => earlyList.appendChild(row(item, item.in)));
+
+      const supportList = document.querySelector("#supportList");
+      supportItems.forEach((item) => {
+        const supportRow = row(item, item.support);
+        supportRow.classList.add("support-row");
+        supportList.appendChild(supportRow);
+      });
 
       const lateList = document.querySelector("#lateList");
       workItems
