@@ -424,31 +424,116 @@
 
       @media (max-width: 760px) {
         .shell {
-          width: min(100% - 22px, 680px);
-          padding-top: 18px;
+          width: min(100% - 14px, 680px);
+          padding: 12px 0 24px;
+        }
+
+        .brand {
+          gap: 10px;
+        }
+
+        .cat-mark {
+          width: 50px;
+          height: 44px;
+          font-size: 23px;
+        }
+
+        .cat-mark::before,
+        .cat-mark::after {
+          top: -9px;
+          width: 18px;
+          height: 18px;
+        }
+
+        .topbar {
+          gap: 12px;
+          margin-bottom: 12px;
+        }
+
+        h1 {
+          font-size: 32px;
+        }
+
+        .subtitle {
+          font-size: 12px;
         }
 
         .stats {
           grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 7px;
+        }
+
+        .stat {
+          min-height: 58px;
+          padding: 9px 10px;
+        }
+
+        .stat strong {
+          font-size: 20px;
         }
 
         .calendar-head {
           align-items: flex-start;
           flex-direction: column;
+          gap: 9px;
+          padding: 12px;
         }
 
         .calendar-scroll {
-          overflow-x: auto;
-          -webkit-overflow-scrolling: touch;
+          overflow-x: visible;
         }
 
         .weekdays,
         .grid {
-          min-width: 980px;
+          min-width: 0;
+          grid-template-columns: repeat(7, minmax(0, 1fr));
+        }
+
+        .weekdays div {
+          padding: 8px 1px;
+          font-size: 11px;
+        }
+
+        .day {
+          min-height: 92px;
+          padding: 5px 3px;
+        }
+
+        .date {
+          gap: 2px;
+          margin-bottom: 4px;
+          font-size: 11px;
+        }
+
+        .date small {
+          display: none;
+        }
+
+        .tag {
+          min-height: 19px;
+          max-width: 100%;
+          padding: 2px 4px;
+          font-size: 9px;
+          letter-spacing: 0;
+        }
+
+        .time {
+          margin-top: 5px;
+          font-size: 10px;
+          line-height: 1.15;
+          overflow-wrap: anywhere;
         }
 
         .meta {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
+          display: none;
+        }
+
+        .note {
+          display: none;
+        }
+
+        .side {
+          display: none;
         }
       }
     </style>
