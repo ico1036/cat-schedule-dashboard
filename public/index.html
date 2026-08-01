@@ -309,6 +309,13 @@
         line-height: 1.05;
       }
 
+      .work-time {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        flex-wrap: wrap;
+      }
+
       .meta {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -556,6 +563,15 @@
           overflow-wrap: anywhere;
         }
 
+        .work-time {
+          display: grid;
+          gap: 1px;
+        }
+
+        .work-time .arrow {
+          display: none;
+        }
+
         .meta {
           display: none;
         }
@@ -714,7 +730,7 @@
             <span class="tag ${item.status}">${statusText}</span>
             ${
               item.status === "work"
-                ? `<div class="time">${item.in} → ${item.out}</div>
+                ? `<div class="time work-time"><span>${item.in}</span><span class="arrow">→</span><span>${item.out}</span></div>
                    <div class="meta"><span>출근 ${item.in}</span><span>퇴근 ${item.out}</span></div>`
                 : `<div class="time">${item.label}</div>
                    <div class="meta"><span>출근 없음</span><span>퇴근 없음</span></div>`
