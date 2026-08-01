@@ -164,6 +164,10 @@
         overflow: hidden;
       }
 
+      .calendar-scroll {
+        overflow-x: visible;
+      }
+
       .calendar-head {
         display: flex;
         align-items: center;
@@ -235,7 +239,7 @@
       }
 
       .day {
-        min-height: 148px;
+        min-height: 132px;
         padding: 10px;
         border-right: 1px solid var(--line);
         border-bottom: 1px solid var(--line);
@@ -433,22 +437,14 @@
           flex-direction: column;
         }
 
-        .weekdays {
-          display: none;
+        .calendar-scroll {
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
         }
 
+        .weekdays,
         .grid {
-          grid-template-columns: 1fr;
-        }
-
-        .day,
-        .day:nth-child(7n) {
-          min-height: auto;
-          border-right: 0;
-        }
-
-        .empty {
-          display: none;
+          min-width: 980px;
         }
 
         .meta {
@@ -469,9 +465,9 @@
         </div>
         <section class="stats" aria-label="요약">
           <div class="stat"><span>근무일</span><strong id="workCount">0</strong></div>
-          <div class="stat"><span>휴무/요청</span><strong id="offCount">0</strong></div>
-          <div class="stat"><span>인정시간</span><strong id="paidHours">0:00</strong></div>
-          <div class="stat"><span>최장근무</span><strong id="longest">0:00</strong></div>
+          <div class="stat"><span>쉬는 날</span><strong id="offCount">0</strong></div>
+          <div class="stat"><span>가장 이른 출근</span><strong id="earlyStart">0:00</strong></div>
+          <div class="stat"><span>가장 늦은 퇴근</span><strong id="latestEnd">0:00</strong></div>
         </section>
       </header>
 
@@ -485,16 +481,18 @@
               <span class="pill request">● 요청휴무</span>
             </div>
           </div>
-          <div class="weekdays" aria-hidden="true">
-            <div>월</div>
-            <div>화</div>
-            <div>수</div>
-            <div>목</div>
-            <div>금</div>
-            <div>토</div>
-            <div>일</div>
+          <div class="calendar-scroll">
+            <div class="weekdays" aria-hidden="true">
+              <div>월</div>
+              <div>화</div>
+              <div>수</div>
+              <div>목</div>
+              <div>금</div>
+              <div>토</div>
+              <div>일</div>
+            </div>
+            <div class="grid" id="calendarGrid"></div>
           </div>
-          <div class="grid" id="calendarGrid"></div>
         </article>
 
         <aside class="side" aria-label="상세 요약">
@@ -508,8 +506,8 @@
             <div class="list" id="earlyList"></div>
           </div>
           <div class="section">
-            <div class="section-title"><span>긴 근무</span><span>9시간+</span></div>
-            <div class="list" id="longList"></div>
+            <div class="section-title"><span>늦은 퇴근</span><span>21:00 이후</span></div>
+            <div class="list" id="lateList"></div>
           </div>
         </aside>
       </section>
@@ -520,32 +518,32 @@
       const shifts = [
         { d: 3, w: "월", status: "off", label: "휴무", note: "7월 off" },
         { d: 4, w: "화", status: "off", label: "휴무" },
-        { d: 5, w: "수", status: "work", in: "07:00", out: "16:30", break: "1:00", work: "8:30", paid: "8:30", note: "FaF5 10" },
-        { d: 6, w: "목", status: "work", in: "10:30", out: "20:00", break: "1:00", work: "8:30", paid: "8:30", note: "F5F1 18:30" },
+        { d: 5, w: "수", status: "work", in: "07:00", out: "16:30", note: "FaF5 10" },
+        { d: 6, w: "목", status: "work", in: "10:30", out: "20:00", note: "F5F1 18:30" },
         { d: 7, w: "금", status: "off", label: "휴무" },
-        { d: 8, w: "토", status: "work", in: "10:30", out: "18:00", break: "1:00", work: "6:30", paid: "6:30" },
-        { d: 9, w: "일", status: "work", in: "11:00", out: "21:00", break: "0:00", work: "10:00", paid: "10:00" },
-        { d: 10, w: "월", status: "work", in: "12:30", out: "22:00", break: "1:00", work: "8:30", paid: "8:30" },
-        { d: 11, w: "화", status: "off", label: "포상휴무", paid: "8:00", note: "포상휴무" },
+        { d: 8, w: "토", status: "work", in: "10:30", out: "18:00" },
+        { d: 9, w: "일", status: "work", in: "11:00", out: "21:00" },
+        { d: 10, w: "월", status: "work", in: "12:30", out: "22:00" },
+        { d: 11, w: "화", status: "off", label: "포상휴무", note: "포상휴무" },
         { d: 12, w: "수", status: "off", label: "휴무" },
-        { d: 13, w: "목", status: "work", in: "11:00", out: "22:00", break: "1:30", work: "9:30", paid: "9:30" },
-        { d: 14, w: "금", status: "work", in: "07:00", out: "16:45", break: "1:00", work: "8:45", paid: "8:45", note: "FaF5 10" },
-        { d: 15, w: "토", status: "request", label: "요청휴무", paid: "8:00", note: "광복절" },
+        { d: 13, w: "목", status: "work", in: "11:00", out: "22:00" },
+        { d: 14, w: "금", status: "work", in: "07:00", out: "16:45", note: "FaF5 10" },
+        { d: 15, w: "토", status: "request", label: "요청휴무", note: "광복절" },
         { d: 16, w: "일", status: "off", label: "휴무" },
-        { d: 17, w: "월", status: "request", label: "요청휴무", paid: "8:00", note: "연차2" },
+        { d: 17, w: "월", status: "request", label: "요청휴무", note: "연차2" },
         { d: 18, w: "화", status: "request", label: "요청휴무" },
-        { d: 19, w: "수", status: "work", in: "07:00", out: "16:30", break: "1:00", work: "8:30", paid: "8:30", note: "FaF5 10" },
-        { d: 20, w: "목", status: "work", in: "08:15", out: "18:00", break: "1:00", work: "8:45", paid: "8:45", note: "F1F5 16:30" },
-        { d: 21, w: "금", status: "off", label: "대체휴무", paid: "8:00", note: "제헌절" },
-        { d: 22, w: "토", status: "work", in: "14:15", out: "22:30", break: "1:00", work: "7:15", paid: "7:30" },
+        { d: 19, w: "수", status: "work", in: "07:00", out: "16:30", note: "FaF5 10" },
+        { d: 20, w: "목", status: "work", in: "08:15", out: "18:00", note: "F1F5 16:30" },
+        { d: 21, w: "금", status: "off", label: "대체휴무", note: "제헌절" },
+        { d: 22, w: "토", status: "work", in: "14:15", out: "22:30" },
         { d: 23, w: "일", status: "off", label: "휴무" },
-        { d: 24, w: "월", status: "work", in: "07:00", out: "17:00", break: "1:00", work: "9:00", paid: "9:00", note: "FaF5 10" },
-        { d: 25, w: "화", status: "work", in: "08:15", out: "18:00", break: "1:00", work: "8:45", paid: "8:45", note: "F1F5 16:30" },
-        { d: 26, w: "수", status: "work", in: "07:00", out: "16:00", break: "1:00", work: "8:00", paid: "8:00", note: "FaF5 10" },
-        { d: 27, w: "목", status: "work", in: "08:15", out: "18:00", break: "1:00", work: "8:45", paid: "8:45", note: "F1F5 16:30" },
+        { d: 24, w: "월", status: "work", in: "07:00", out: "17:00", note: "FaF5 10" },
+        { d: 25, w: "화", status: "work", in: "08:15", out: "18:00", note: "F1F5 16:30" },
+        { d: 26, w: "수", status: "work", in: "07:00", out: "16:00", note: "FaF5 10" },
+        { d: 27, w: "목", status: "work", in: "08:15", out: "18:00", note: "F1F5 16:30" },
         { d: 28, w: "금", status: "off", label: "휴무" },
         { d: 29, w: "토", status: "request", label: "요청휴무", note: "메모 16:30" },
-        { d: 30, w: "일", status: "work", in: "11:00", out: "21:00", break: "0:00", work: "10:00", paid: "10:00" },
+        { d: 30, w: "일", status: "work", in: "11:00", out: "21:00" },
       ];
 
       const grid = document.querySelector("#calendarGrid");
@@ -583,9 +581,9 @@
             ${
               item.status === "work"
                 ? `<div class="time">${item.in} → ${item.out}</div>
-                   <div class="meta"><span>휴 ${item.break}</span><span>근로 ${item.work}</span><span>인정 ${item.paid}</span><span>퇴근 ${item.out}</span></div>`
+                   <div class="meta"><span>출근 ${item.in}</span><span>퇴근 ${item.out}</span></div>`
                 : `<div class="time">${item.label}</div>
-                   <div class="meta"><span>출근 없음</span><span>퇴근 없음</span>${item.paid ? `<span>인정 ${item.paid}</span>` : ""}</div>`
+                   <div class="meta"><span>출근 없음</span><span>퇴근 없음</span></div>`
             }
             ${item.note ? `<span class="note">${item.note}</span>` : ""}
           `;
@@ -595,13 +593,13 @@
 
       const workItems = shifts.filter((s) => s.status === "work");
       const offItems = shifts.filter((s) => s.status !== "work");
-      const paid = shifts.reduce((sum, s) => sum + minutes(s.paid), 0);
-      const longest = workItems.reduce((max, s) => Math.max(max, minutes(s.work)), 0);
+      const earliest = workItems.reduce((min, s) => Math.min(min, minutes(s.in)), Infinity);
+      const latest = workItems.reduce((max, s) => Math.max(max, minutes(s.out)), 0);
 
       document.querySelector("#workCount").textContent = `${workItems.length}일`;
       document.querySelector("#offCount").textContent = `${offItems.length}일`;
-      document.querySelector("#paidHours").textContent = fmt(paid);
-      document.querySelector("#longest").textContent = fmt(longest);
+      document.querySelector("#earlyStart").textContent = fmt(earliest);
+      document.querySelector("#latestEnd").textContent = fmt(latest);
       document.querySelector("#offSummary").textContent = `${offItems.length}일`;
 
       const offList = document.querySelector("#offList");
@@ -612,10 +610,10 @@
         .filter((item) => minutes(item.in) <= minutes("08:15"))
         .forEach((item) => earlyList.appendChild(row(item, item.in)));
 
-      const longList = document.querySelector("#longList");
+      const lateList = document.querySelector("#lateList");
       workItems
-        .filter((item) => minutes(item.work) >= minutes("9:00"))
-        .forEach((item) => longList.appendChild(row(item, item.work)));
+        .filter((item) => minutes(item.out) >= minutes("21:00"))
+        .forEach((item) => lateList.appendChild(row(item, item.out)));
     </script>
   </body>
 </html>
